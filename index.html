@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Awaken</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:sans-serif;color:#e6e9ff;
+ background:radial-gradient(circle at 50% -10%,#3b1d7a 0%,transparent 55%),radial-gradient(circle at 100% 100%,#0b3a6e 0%,transparent 50%),#090714;background-attachment:fixed}
+main{max-width:480px;margin:auto;padding:16px 16px 110px}
+h1{text-align:center;letter-spacing:8px;margin:14px 0;text-shadow:0 0 8px #8b5cf6,0 0 24px #4f7dff}
+h3{margin:18px 0 8px;color:#b9a8ff}
+.card{background:rgba(24,18,54,.85);border:1px solid #4f7dff66;border-radius:14px;padding:14px;margin:10px 0;box-shadow:0 0 14px #5b3df033}
+.center{text-align:center}
+.small{font-size:13px;color:#9aa0c8}
+.badge{width:96px;height:96px;margin:8px auto;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:46px;font-weight:bold;border:2px solid #8b5cf6;box-shadow:0 0 24px #8b5cf6,inset 0 0 18px #4f7dff}
+.bar{height:12px;background:#140f2e;border-radius:6px;overflow:hidden;margin:8px 0}
+.fill{height:100%;background:linear-gradient(90deg,#4f7dff,#a855f7)}
+button{font-size:16px;border:0;border-radius:10px;padding:12px 16px;color:#fff;background:linear-gradient(90deg,#4f5dff,#8b3cf6)}
+button.full{width:100%;margin-top:8px}
+button.ghost{background:#221a48;padding:8px 12px;font-size:14px}
+input{width:100%;font-size:16px;padding:11px;margin:5px 0;border-radius:9px;border:1px solid #3b3270;background:#120d2a;color:#fff}
+label{font-size:13px;color:#9aa0c8}
+.quest{display:flex;gap:10px;align-items:center;cursor:pointer}
+.quest span{flex:1}
+.done span{text-decoration:line-through;color:#7f86b3}
+.pen{border-color:#ff5c7a;color:#ff9db0}
+.tick{width:24px;height:24px;border:2px solid #7c8cff;border-radius:6px;text-align:center;line-height:20px}
+.big{font-size:56px;text-align:center;text-shadow:0 0 16px #6c8cff}
+.chart{display:flex;align-items:flex-end;gap:3px;height:120px}
+.chart div{flex:1;background:linear-gradient(#a855f7,#4f7dff);border-radius:3px 3px 0 0;min-height:2px}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:#120d2af2;border-top:1px solid #4f7dff55}
+nav button{flex:1;background:none;border-radius:0;font-size:12px;padding:10px 0;color:#8d92bd}
+nav button b{display:block;font-size:20px}
+nav button.on{color:#fff;text-shadow:0 0 8px #8b5cf6}
+.credit{position:fixed;right:8px;bottom:66px;font-size:10px;color:#8d86c9;opacity:.8;pointer-events:none}
+.float{position:fixed;left:50%;top:45%;font-size:30px;font-weight:bold;color:#c4b5fd;text-shadow:0 0 12px #8b5cf6;animation:up 1s forwards;pointer-events:none}
+@keyframes up{from{transform:translate(-50%,0);opacity:1}to{transform:translate(-50%,-90px);opacity:0}}
+#modal{position:fixed;inset:0;background:#05030fdd;display:none;align-items:center;justify-content:center;padding:20px;z-index:5}
+#modal .card{width:100%;max-width:340px}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:.55}
+#dots{position:fixed;top:10px;right:10px;z-index:4;background:#221a48cc;font-size:22px;padding:4px 14px}
+#menu{position:fixed;top:54px;right:10px;z-index:4;display:none;min-width:190px;margin:0}
+#menu button{display:block;width:100%;margin:5px 0;background:#221a48;text-align:left}
+#toasts{position:fixed;top:60px;left:12px;right:12px;z-index:6;pointer-events:none}
+.toast{max-width:420px;margin:0 auto 8px;padding:12px;text-align:center;border:1px solid #6ea8ff;border-radius:6px;background:#0d1440f2;box-shadow:0 0 18px #4f7dffaa;animation:in .35s ease-out}
+.toast b{display:block;letter-spacing:3px;color:#8fc0ff;font-size:12px;margin-bottom:4px}
+@keyframes in{from{transform:scaleY(0);opacity:0}to{transform:none;opacity:1}}
+.thumb{display:block;width:100%;max-height:200px;object-fit:cover;border-radius:9px;margin-top:8px}
+.roles{display:flex;gap:8px;margin-bottom:10px}.roles button{flex:1;background:#221a48}.roles button.on{background:linear-gradient(90deg,#4f5dff,#8b3cf6);box-shadow:0 0 12px #8b5cf6}
+.msg{padding:10px 12px;border-radius:12px;margin:6px 0;max-width:85%;background:#221a48;white-space:pre-line}.msg.me{margin-left:auto;background:#3b2f8f}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.boss{font-size:54px}.hp{height:100%;background:linear-gradient(90deg,#ff5c7a,#ffb057)}.hero{display:block;margin:0 auto;width:130px;height:150px}
+#intro{position:fixed;inset:0;z-index:8;background:#05030ff2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+</style>
+</head>
+<body>
+<svg id="bg" viewBox="0 0 390 700" preserveAspectRatio="xMidYMax slice" fill="#2a1a5e" aria-hidden="true"><g transform="translate(-20 330) scale(1.5)" opacity=".7"><path d="M50 8C36 10 30 24 33 38L20 52 4 200H96L80 52 67 38C70 24 64 10 50 8Z"/><path fill="#05030f" d="M50 18c-9 0-13 9-11 19l11 9 11-9c2-10-2-19-11-19z"/><g fill="#9db4ff"><ellipse cx="45" cy="31" rx="3" ry="1.6"/><ellipse cx="55" cy="31" rx="3" ry="1.6"/></g></g><g transform="translate(270 300) scale(1.6)" opacity=".7"><path d="M50 8C36 10 30 24 33 38L20 52 4 200H96L80 52 67 38C70 24 64 10 50 8Z"/><path fill="#05030f" d="M50 18c-9 0-13 9-11 19l11 9 11-9c2-10-2-19-11-19z"/><g fill="#9db4ff"><ellipse cx="45" cy="31" rx="3" ry="1.6"/><ellipse cx="55" cy="31" rx="3" ry="1.6"/></g></g><g transform="translate(95 260) scale(2)"><path d="M50 8C36 10 30 24 33 38L20 52 4 200H96L80 52 67 38C70 24 64 10 50 8Z"/><path fill="#05030f" d="M50 18c-9 0-13 9-11 19l11 9 11-9c2-10-2-19-11-19z"/><g fill="#9db4ff"><ellipse cx="45" cy="31" rx="3" ry="1.6"/><ellipse cx="55" cy="31" rx="3" ry="1.6"/></g></g></svg>
+<button id="dots" onclick="menu()" aria-label="Menu">⋮</button><div id="menu" class="card"></div><div id="toasts"></div><input id="photo" type="file" accept="image/*" hidden>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div class="credit">Created by Harsh Faujdar</div>
+<div id="modal"></div>
+<script>
+/* Firebase settings: fill these two to sync between phones. Empty = works on this phone only. */
+const FIREBASE={apiKey:"AIzaSyCKNGgA_yj48UvIQbt1QGXzKprOJaCUkEc",dbURL:"https://awaken-a35f3-default-rtdb.firebaseio.com"};
+const KEY="awaken_v2", S_XP=3600;
+const RANKS=[["E",0],["D",600],["C",1200],["B",1800],["A",2600],["S",S_XP]];
+let db={users:{},current:null};
+try{db=JSON.parse(localStorage.getItem(KEY))||db}catch(e){}
+let tab="home", editing=-1, audio=null, loginRole="student", logging=false, fails=0;
+
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+const pad=n=>String(n).padStart(2,"0");
+const day=(d=new Date())=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const month=()=>day().slice(0,7);
+const user=()=>db.users[db.current];
+const isParent=()=>db.role==="parent";
+const startTab=()=>isParent()?"parent":"home";
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(db));return true}catch(e){return false}};
+const monthXP=(u,m=month())=>Object.entries(u.history).filter(([d])=>d.startsWith(m)).reduce((s,[,x])=>s+x,0);
+const rankIndex=x=>RANKS.reduce((a,r,i)=>x>=r[1]?i:a,0);
+
+function defaultQuests(dob){
+  const age=(Date.now()-new Date(dob))/31557600000;
+  const q=age<11?[["10 Maths sums",50],["Read one story",60],["Write one page",50]]
+                :[["20 Maths questions",50],["One Science chapter",80],["30 minutes reading",30]];
+  return q.map(([t,xp],i)=>({id:"d"+i,t,xp,d:false}));
+}
+
+/* ---------- voice, notifications, menu ---------- */
+function speak(t){
+  if(db.mute||!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  const v=new SpeechSynthesisUtterance(t); v.lang="en-US"; v.rate=.9; v.pitch=.6;
+  speechSynthesis.speak(v);
+}
+function notify(title,text){
+  const d=document.createElement("div"); d.className="toast";
+  d.innerHTML="<b>"+esc(title)+"</b>"+esc(text);
+  $("toasts").appendChild(d); setTimeout(()=>d.remove(),3500);
+}
+const welcome=()=>speak(isParent()?"Parent dashboard ready.":"System activated. Welcome, hunter "+user().name+". Your daily quests are ready.");
+function menu(){
+  const m=$("menu");
+  if(m.style.display==="block") return m.style.display="none";
+  const u=user();
+  m.innerHTML=(u?`<div class="small">${isParent()?"Parent":"Student"} login</div><button onclick="pick('profile')">👤 Profile</button>`:"")
+   +`<button onclick="mute()">${db.mute?"🔇 Voice: Off":"🔊 Voice: On"}</button>`
+   +(u?`<button onclick="pick('logout')">🚪 Logout</button>`:`<div class="small">Login or Sign Up on this screen</div>`);
+  m.style.display="block";
+}
+function pick(a){
+  $("menu").style.display="none";
+  if(a==="logout") logout(); else go(a);
+}
+function mute(){db.mute=!db.mute;save();if(db.mute&&window.speechSynthesis)speechSynthesis.cancel();$("menu").style.display="none";notify("SYSTEM",db.mute?"Voice off":"Voice on")}
+
+/* ---------- cloud sync (Firebase REST) ---------- */
+const cloud=()=>!!(FIREBASE.apiKey&&FIREBASE.dbURL);
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const canon=x=>JSON.stringify(x,(k,v)=>v&&typeof v==="object"&&!Array.isArray(v)?Object.fromEntries(Object.keys(v).sort().map(n=>[n,v[n]])):v);
+const same=(a,b)=>canon(a)===canon(b);
+const isObj=x=>x&&typeof x==="object"&&!Array.isArray(x);
+/* three-way merge: b = last synced copy, l = this phone, r = online */
+function merge(b,l,r,add){
+  if(same(l,r)) return l;
+  if(same(l,b)) return r;
+  if(same(r,b)) return l;
+  if(add) return (r||0)+(l||0)-(b||0);
+  if(Array.isArray(l)&&Array.isArray(r)){
+    const find=(a,id)=>(a||[]).find(x=>x.id===id);
+    return [...new Set([...r,...l].map(x=>x.id))].map(id=>{
+      const B=find(b,id),L=find(l,id),R=find(r,id);
+      if(L&&R) return merge(B,L,R);
+      return B?null:(L||R);
+    }).filter(Boolean);
+  }
+  if(isObj(l)&&isObj(r)){
+    const out={};
+    new Set([...Object.keys(r),...Object.keys(l)]).forEach(k=>{
+      const v=b&&b._hist?merge(b[k],l[k],r[k],true):merge(b&&b[k],l[k],r[k]);
+      if(v!==undefined) out[k]=v;
+    });
+    return out;
+  }
+  return l;
+}
+function mergeUser(b,l,r){
+  b=b||{};
+  const out=merge(b,l,r);
+  const h={};
+  new Set([...Object.keys(l.history||{}),...Object.keys(r.history||{})]).forEach(d=>
+    h[d]=merge((b.history||{})[d],(l.history||{})[d]||0,(r.history||{})[d]||0,true));
+  out.history=h;
+  return out;
+}
+/* base must be a separate copy, else local changes are never uploaded */
+const copy=x=>JSON.parse(JSON.stringify(x));
+const shared=u=>{const c=JSON.parse(JSON.stringify(u));delete c.timer;delete c.mins;delete c.base;delete c.v;return c};
+const adopt=(u,data)=>Object.assign({},data,{timer:u.timer||0,mins:u.mins||25,base:u.base,v:u.v||0});
+
+async function post(url,body){
+  const res=await fetch(url,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const j=await res.json();
+  if(!res.ok) throw new Error((j.error&&j.error.message)||"Network error");
+  return j;
+}
+async function token(){
+  const a=db.auth;
+  if(Date.now()>a.exp){
+    const j=await post("https://securetoken.googleapis.com/v1/token?key="+FIREBASE.apiKey,{grant_type:"refresh_token",refresh_token:a.refresh});
+    a.token=j.id_token; a.refresh=j.refresh_token; a.exp=Date.now()+(j.expires_in-60)*1000; save();
+  }
+  return a.token;
+}
+async function remote(path,body){
+  const url=FIREBASE.dbURL.replace(/\/$/,"")+"/families/"+db.current+path+".json?auth="+await token();
+  const res=await fetch(url,body?{method:"PUT",body:JSON.stringify(body)}:undefined);
+  if(!res.ok) throw new Error("Sync "+res.status);
+  return res.json();
+}
+let syncing=false;
+const busy=()=>editing>=0||(document.activeElement&&document.activeElement.tagName==="INPUT");
+async function sync(){
+  if(!cloud()||!user()||!db.auth||syncing||logging||busy()) return;
+  syncing=true;
+  try{
+    const id=db.current;
+    let v=await remote("/v")||0, online=null;
+    if(v&&(v!==user().v||!user().base)){
+      const node=await remote("");
+      v=node.v; online=JSON.parse(node.data);
+    }
+    if(db.current!==id||logging||busy()) return;
+    let u=user();
+    if(online){
+      const before=shared(u), merged=mergeUser(u.base,before,online);
+      u=db.users[id]=adopt(u,merged); u.base=copy(online); u.v=v; save();
+      if(!same(before,merged)){refresh();announce(before,merged)}
+    }
+    const now=shared(u);
+    if(!v||!same(now,u.base)){
+      await remote("",{v:v+1,data:JSON.stringify(now)});
+      if(db.current===id){user().base=now;user().v=v+1;save()}
+    }
+    fails=0;
+  }catch(e){/* retry next round; show the error if it keeps failing */
+    if(++fails===3) notify("SYNC ERROR",e.message);
+  }
+  finally{syncing=false}
+}
+/* redraw without losing what is typed but not saved */
+function refresh(){
+  const typed=[...document.querySelectorAll("#app input")].filter(x=>x.value!==x.defaultValue).map(x=>[x.id,x.value]);
+  render();
+  typed.forEach(([i,val])=>{if($(i))$(i).value=val});
+}
+/* tell this phone what changed on the other phone */
+function announce(before,after){
+  const old=id=>(before.quests||[]).find(q=>q.id===id)||{};
+  (after.quests||[]).forEach(q=>{
+    if(isParent()){
+      if(q.ph&&!q.d&&q.ph!==old(q.id).ph) notify("NEW PROOF",q.t);
+    }else if(q.d&&!old(q.id).d){ding();notify("QUEST COMPLETE",q.t+" · +"+q.xp+" XP")}
+    else if(q.no&&!old(q.id).no) notify("SYSTEM","Not confirmed: "+q.t);
+  });
+  const seen=(k)=>new Set((before[k]||[]).map(x=>x.id));
+  if(isParent()){const had=seen("buys");(after.buys||[]).forEach(x=>{if(!had.has(x.id))notify("SHOP ORDER",x.t)})}
+  else{
+    const had=seen("notes");(after.notes||[]).forEach(x=>{if(!had.has(x.id))notify("MESSAGE FROM PARENT",x.t)});
+    Object.keys(after.bosses||{}).forEach(w=>{if(!(before.bosses||{})[w])notify("BOSS DEFEATED",bossOf(w)[1])});
+  }
+  const a=rankIndex(monthXP(before)), b=rankIndex(monthXP(after));
+  if(!isParent()&&b>a){
+    const r=RANKS[b][0], gift=(after.rewards||{})[r];
+    popup("Rank Up!",r,gift?"Reward unlocked: "+gift:"Rank "+r+" unlocked",`I reached Rank ${r} on Awaken!`);
+  }
+}
+setInterval(()=>{if(!document.hidden) sync()},5000);
+
+const freshUser=(name,dob)=>({name,dob,quests:defaultQuests(dob),history:{},full:{},rewards:{},pin:"",date:day(),best:{},bonus:0,timer:0,mins:25});
+function setRole(r){
+  loginRole=r;
+  $("rs").className=r==="student"?"on":""; $("rp").className=r==="parent"?"on":"";
+  $("pinbox").style.display=r==="parent"?"block":"none";
+}
+function enter(){
+  db.role=loginRole; ensureIds(user()); tab=startTab(); save(); render(); welcome(); notify("SYSTEM",isParent()?"Parent login":"Welcome, "+user().name);
+}
+async function cloudAuth(isNew){
+  if(logging) return;
+  const email=$("em").value.trim(), password=$("pw").value, pin=$("pin").value;
+  const name=$("nm").value.trim(), dob=$("dob").value, err=t=>$("err").textContent=t;
+  if(!email||password.length<6) return err("Enter email and a password of 6+ characters");
+  if(loginRole==="parent"&&!/^\d{4}$/.test(pin)) return err("Enter your 4-digit parent PIN");
+  if(isNew&&(!name||!dob)) return err("Sign Up needs student name and date of birth");
+  err("Please wait...");
+  logging=true;
+  const fail=t=>{db.current=null;db.auth=null;save();err(t)};
+  try{
+    const j=await post(`https://identitytoolkit.googleapis.com/v1/accounts:${isNew?"signUp":"signInWithPassword"}?key=${FIREBASE.apiKey}`,{email,password,returnSecureToken:true});
+    db.auth={token:j.idToken,refresh:j.refreshToken,exp:Date.now()+(j.expiresIn-60)*1000};
+    db.current=j.localId;
+    const node=await remote("");
+    let u, local=db.users[j.localId];
+    if(node){
+      const online=JSON.parse(node.data);
+      const data=local&&local.base?mergeUser(local.base,shared(local),online):online;
+      u=Object.assign({},data,{timer:0,mins:25,base:copy(online),v:node.v});
+    }else{
+      if(!local&&(!name||!dob)) return fail("No data yet. Enter student name and DOB, then tap Login.");
+      u=local||db.users[name.toLowerCase()+"|"+dob]||freshUser(name,dob);
+      u=Object.assign({},u); delete u.base; u.v=0;
+    }
+    if(loginRole==="parent"){
+      if(u.pin&&u.pin!==pin) return fail("Wrong PIN");
+      u.pin=pin;
+    }
+    db.users[j.localId]=u;
+    document.activeElement.blur();
+    logging=false;
+    enter(); await sync(); newDay(); render();
+  }catch(e){
+    const m={EMAIL_EXISTS:"Account already exists. Tap Login.",INVALID_LOGIN_CREDENTIALS:"Wrong email or password",INVALID_EMAIL:"Email is not valid"};
+    fail(m[e.message]||"Could not connect: "+e.message);
+  }finally{logging=false}
+}
+function ensureIds(u){(u.quests||[]).forEach(q=>q.id=q.id||newId());(u.pending||[]).forEach(p=>p.id=p.id||newId())}
+
+/* ---------- login ---------- */
+function auth(isNew){
+  if(cloud()) return cloudAuth(isNew);
+  const name=$("nm").value.trim(), dob=$("dob").value, pin=$("pin").value, err=t=>$("err").textContent=t;
+  if(!name||!dob) return err("Enter name and date of birth");
+  if(loginRole==="parent"&&!/^\d{4}$/.test(pin)) return err("Enter your 4-digit parent PIN");
+  const id=name.toLowerCase()+"|"+dob;
+  if(isNew&&db.users[id]) return err("Account already exists. Tap Login.");
+  if(!isNew&&!db.users[id]) return err("Account not found. Check details or Sign Up.");
+  const u=db.users[id]||freshUser(name,dob);
+  if(loginRole==="parent"){ if(u.pin&&u.pin!==pin) return err("Wrong PIN"); u.pin=pin; }
+  db.users[id]=u; db.current=id; newDay(); enter();
+}
+async function logout(){await sync();db.current=null;db.auth=null;db.role=null;editing=-1;chat=[];save();render()}
+
+/* ---------- daily and monthly reset ---------- */
+function newDay(){
+  const u=user(); if(!u) return;
+  const limit=new Date(); limit.setDate(limit.getDate()-7);
+  (u.pending||[]).forEach(p=>{if(p.ph&&p.date<day(limit)) p.ph=""});
+  if(u.date===day()) return;
+  const normal=u.quests.filter(q=>!q.p);
+  const missed=normal.some(q=>!q.d&&!q.ph);
+  const waiting=u.quests.filter(q=>q.ph&&!q.d);
+  u.pending=(u.pending||[]).concat(waiting.map(q=>({id:q.id+u.date,t:q.t,xp:q.xp,p:q.p,ph:q.ph,date:u.date}))).slice(-12);
+  u.wait=u.wait||{};
+  const n=waiting.filter(q=>!q.p).length;
+  if(!missed&&n) u.wait[u.date]=n;
+  u.quests=u.quests.filter(q=>!(q.p&&(q.d||q.ph)));
+  u.quests.forEach(q=>{q.d=false;delete q.ph;delete q.no});
+  if(missed&&!u.quests.some(q=>q.p)) u.quests.push({id:"pen"+u.date,t:"Penalty: 20 minutes extra study",xp:20,d:false,p:true});
+  const old=u.date.slice(0,7);
+  u.date=day(); u.bonus=0; save();
+  if(old!==month()){
+    const x=monthXP(u,old), r=RANKS[rankIndex(x)][0];
+    popup("Monthly Result",r,x+" XP earned last month",`I finished the month with Rank ${r} (${x} XP) on Awaken!`);
+  }
+}
+
+/* ---------- effects ---------- */
+function ding(){
+  try{
+    audio=audio||new (window.AudioContext||window.webkitAudioContext)();
+    audio.resume();
+    [880,1320].forEach((f,i)=>{
+      const o=audio.createOscillator(), g=audio.createGain(), t=audio.currentTime+i*.12;
+      o.frequency.value=f; g.gain.setValueAtTime(.25,t); g.gain.exponentialRampToValueAtTime(.001,t+.35);
+      o.connect(g); g.connect(audio.destination); o.start(t); o.stop(t+.36);
+    });
+  }catch(e){}
+}
+function floatText(t){
+  const d=document.createElement("div"); d.className="float"; d.textContent=t;
+  document.body.appendChild(d); setTimeout(()=>d.remove(),1000);
+}
+function popup(title,rank,line,shareText){
+  const m=$("modal"); m.style.display="flex";
+  m.innerHTML=`<div class="card center"><h3>${esc(title)}</h3><div class="badge">${rank}</div><p>${esc(line)}</p>
+   <button class="full" id="sh">Share</button><button class="full ghost" id="cl">Close</button></div>`;
+  $("cl").onclick=()=>m.style.display="none";
+  $("sh").onclick=()=>share(shareText);
+}
+function share(text){
+  const wa=()=>window.open("https://wa.me/?text="+encodeURIComponent(text),"_blank");
+  if(navigator.share) navigator.share({text}).catch(e=>{if(e.name!=="AbortError")wa()});
+  else wa();
+}
+/* ---------- boss, avatar, coins ---------- */
+const BOSSES=[["🐉","Maths Dragon"],["🗿","Science Golem"],["👻","Reading Phantom"],["👹","Laziness Demon"]], BOSS_HP=500, BOSS_BONUS=50;
+const monday=date=>{const d=new Date(date+"T12:00");d.setDate(d.getDate()-(d.getDay()+6)%7);return day(d)};
+const weekXP=(u,w)=>Object.entries(u.history).filter(([d])=>monday(d)===w).reduce((s,[,x])=>s+x,0);
+const bossOf=w=>BOSSES[Math.round(new Date(w+"T12:00")/604800000)%BOSSES.length];
+function bossCard(u){
+  const w=monday(day()), [icon,name]=bossOf(w), won=(u.bosses||{})[w], hp=won?0:Math.max(0,BOSS_HP-weekXP(u,w));
+  return `<div class="card center"><div class="small">WEEKLY BOSS</div><div class="boss">${won?"🏆":icon}</div><b>${name}</b>
+   <div class="bar"><div class="hp" style="width:${hp/BOSS_HP*100}%"></div></div>
+   <div class="small">${won?"Defeated! +"+BOSS_BONUS+" XP":hp+" / "+BOSS_HP+" HP · every XP is damage"}</div></div>`;
+}
+function avatar(u){
+  const best=Math.max(0,...Object.keys(u.history).map(d=>rankIndex(monthXP(u,d.slice(0,7)))));
+  const c=["#6b6f8f","#4f7dff","#22d3ee","#34d399","#a855f7","#fbbf24"][best];
+  return `<svg class="hero" viewBox="0 0 120 140" aria-label="Your hunter, level ${best+1}">
+   ${best>=4?`<circle cx="60" cy="70" r="58" fill="${c}" opacity=".22"/>`:""}
+   ${best>=3?`<path d="M38 60L18 132H102L82 60Z" fill="#7f1d4e"/>`:""}
+   <path d="M40 60H80L90 132H30Z" fill="#2a2358" stroke="${c}" stroke-width="3"/>
+   <circle cx="60" cy="38" r="22" fill="#f1c9a5"/><path d="M37 40Q36 12 60 12T83 40Q72 24 60 26T37 40Z" fill="#171233"/>
+   <circle cx="52" cy="40" r="3" fill="${c}"/><circle cx="68" cy="40" r="3" fill="${c}"/>
+   ${best>=1?`<circle cx="38" cy="66" r="11" fill="${c}"/><circle cx="82" cy="66" r="11" fill="${c}"/>`:""}
+   ${best>=2?`<path d="M100 20L106 30V96H94V30Z" fill="#dbe4ff"/><path d="M88 96H112M100 96V114" stroke="${c}" stroke-width="5"/>`:""}
+   ${best>=5?`<path d="M42 16L40 0L51 9L60 0L69 9L80 0L78 16Z" fill="#fbbf24"/>`:""}</svg>
+   <div class="small">Hunter level ${best+1} of 6</div>`;
+}
+const coins=u=>Object.values(u.history).reduce((a,b)=>a+b,0)-(u.buys||[]).reduce((a,b)=>a+b.cost,0);
+function buy(id,btn){
+  const u=user(), it=(u.shop||[]).find(x=>x.id===id); if(!it) return;
+  if(coins(u)<it.cost) return notify("XP SHOP","Not enough XP yet");
+  if(!btn.dataset.sure){btn.dataset.sure=1;btn.textContent="Tap again to buy";return setTimeout(()=>{delete btn.dataset.sure;btn.textContent="Buy"},4000)}
+  u.buys=(u.buys||[]).concat({id:newId(),t:it.t,cost:it.cost,date:day()});
+  save(); render(); ding(); notify("BOUGHT",it.t+" · ask your parent"); sync();
+}
+function addItem(){
+  const u=user(), t=$("st").value.trim(), cost=parseInt($("sc").value);
+  if(!t||!(cost>0)) return $("err").textContent="Enter an item name and XP price";
+  u.shop=(u.shop||[]).concat({id:newId(),t,cost}); $("st").value=$("sc").value=""; save(); render(); sync();
+}
+function removeItem(id){const u=user();u.shop=(u.shop||[]).filter(x=>x.id!==id);save();render();sync()}
+function give(id,ok){
+  const u=user(), b=(u.buys||[]).find(x=>x.id===id); if(!b) return;
+  if(ok) b.given=true; else u.buys=u.buys.filter(x=>x.id!==id);
+  save(); render(); sync();
+}
+const shopOrders=u=>{
+  const w=(u.buys||[]).filter(b=>!b.given);
+  return w.length?"<h3>Shop orders</h3>"+w.map(b=>`<div class="card">${esc(b.t)} (${b.cost} XP)<div class="small">${b.date}</div><button class="full" onclick="give('${b.id}',true)">🎁 Given</button><button class="full ghost" onclick="give('${b.id}',false)">Cancel and return XP</button></div>`).join(""):"";
+};
+function sticker(i,e){const f=$("msg"+i);f.value=e+" "+f.value}
+const noteCards=u=>(u.notes||[]).slice(-3).reverse().map(n=>`<div class="card">💌 ${esc(n.t)}<div class="small">${n.date}</div></div>`).join("");
+
+function addXP(n,date=day()){
+  const u=user(), before=rankIndex(monthXP(u));
+  u.history[date]=Math.max(0,(u.history[date]||0)+n);
+  const w=monday(date); u.bosses=u.bosses||{};
+  if(n>0&&!u.bosses[w]&&weekXP(u,w)>=BOSS_HP){
+    u.bosses[w]=true; u.history[date]+=BOSS_BONUS; notify("BOSS DEFEATED",bossOf(w)[1]+" · +"+BOSS_BONUS+" XP");
+  }
+  const after=rankIndex(monthXP(u));
+  if(n>0){ding();floatText("+"+n+" XP")}
+  if(after>before && after>(u.best[month()]||0)){
+    u.best[month()]=after;
+    const r=RANKS[after][0], gift=u.rewards[r];
+    popup("Rank Up!",r,gift?"Reward unlocked: "+gift:"Rank "+r+" unlocked",`I reached Rank ${r} on Awaken!`);
+  }
+}
+
+/* ---------- quests ---------- */
+function updateFull(u){
+  const n=u.quests.filter(x=>!x.p);
+  u.full[day()]=n.length>0&&n.every(x=>x.d);
+}
+function askPhoto(i){
+  const q=user().quests[i], input=$("photo");
+  if(q.d) return;
+  input.value="";
+  input.onchange=()=>{
+    const file=input.files[0]; if(!file) return;
+    const img=new Image(), url=URL.createObjectURL(file);
+    img.onload=()=>{
+      const k=Math.min(1,600/Math.max(img.width,img.height)), c=document.createElement("canvas");
+      c.width=img.width*k; c.height=img.height*k;
+      c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+      URL.revokeObjectURL(url);
+      submit(q.id,c.toDataURL("image/jpeg",.6));
+    };
+    img.onerror=()=>notify("SYSTEM","Could not read that photo");
+    img.src=url;
+  };
+  input.click();
+}
+function submit(id,photo){
+  const u=user(), q=u&&u.quests.find(x=>x.id===id);
+  if(!q||q.d) return;
+  const old=q.ph; q.ph=photo; delete q.no;
+  if(!save()){q.ph=old;return notify("SYSTEM","Storage full. Photo not saved.")}
+  render(); notify("PROOF SENT","Waiting for parent approval"); speak("Proof submitted. Waiting for approval.");
+}
+function approve(i){
+  const u=user(), q=u.quests[i];
+  if(!q||q.d||!q.ph) return;
+  const note=$("msg"+i)?$("msg"+i).value.trim():"";
+  if(note){u.notes=(u.notes||[]).concat({id:newId(),t:note,date:day()}).slice(-10);$("msg"+i).value=""}
+  q.d=true; delete q.ph; addXP(q.xp); updateFull(u); save(); render(); sync();
+  notify("QUEST COMPLETE",q.t+" · +"+q.xp+" XP");
+  if(u.quests.every(x=>x.d)) notify("ACHIEVEMENT","All daily quests cleared! Streak: "+streak(u));
+  speak("Quest complete.");
+}
+function reject(i){
+  const u=user(), q=u.quests[i];
+  if(!q||q.d) return;
+  delete q.ph; q.no=true; save(); render(); sync(); notify("SYSTEM","Not confirmed. Student must upload again.");
+}
+function decideOld(i,ok){
+  const u=user(), p=u.pending.splice(i,1)[0]; if(!p) return;
+  if(ok){
+    addXP(p.xp,p.date);
+    if(!p.p&&u.wait[p.date]&&--u.wait[p.date]===0) u.full[p.date]=true;
+  }else if(!p.p) delete u.wait[p.date];
+  save(); render(); notify("SYSTEM",ok?"Approved · +"+p.xp+" XP":"Not confirmed");
+}
+function streak(u){
+  let d=new Date(), n=0;
+  if(!u.full[day(d)]) d.setDate(d.getDate()-1);
+  while(u.full[day(d)]){n++; d.setDate(d.getDate()-1)}
+  return n;
+}
+const photoTag=p=>p?`<img class="thumb" src="${p}" alt="Proof photo">`:"";
+const questList=u=>u.quests.map((q,i)=>`<div class="card ${q.d?"done":""} ${q.p?"pen":""}">
+  <div class="quest"><div class="tick">${q.d?"✓":""}</div><span>${esc(q.t)}</span><b>+${q.xp}</b></div>
+  ${photoTag(q.ph)}
+  ${q.d?'<div class="small">✅ Approved</div>'
+   :q.ph?`<div class="small">⏳ Waiting for parent approval</div><button class="ghost" onclick="askPhoto(${i})">Change photo</button>`
+   :`${q.no?'<div class="small">❌ Not confirmed. Upload again.</div>':""}<button class="full" onclick="askPhoto(${i})">📷 Upload proof photo</button>`}</div>`).join("")||'<div class="card">No quests yet. Ask your parent to add one.</div>';
+
+/* ---------- timer ---------- */
+function startTimer(){
+  const u=user(), m=Math.min(180,Math.max(1,parseInt($("tm").value)||25));
+  u.mins=m; u.timer=Date.now()+m*60000; save(); ding(); render();
+}
+function stopTimer(){user().timer=0;save();render()}
+function timeLeft(){
+  const s=Math.max(0,Math.ceil((user().timer-Date.now())/1000));
+  return pad(Math.floor(s/60))+":"+pad(s%60);
+}
+setInterval(()=>{
+  const u=user(); if(!u) return;
+  if(u.date!==day()){if(syncing)return;sync().then(()=>{newDay();render()});return}
+  if(isParent()||!u.timer) return;
+  if(Date.now()>=u.timer){
+    u.timer=0; if(navigator.vibrate) navigator.vibrate([300,150,300]);
+    const bonus=u.mins>=25&&u.bonus<4;
+    if(bonus){u.bonus++;addXP(10)} else ding();
+    save(); render(); notify("TIMER COMPLETE",bonus?"Study session done · +10 XP":"Study session done"); speak("Study session complete.");
+  }else if($("clock")) $("clock").textContent=timeLeft();
+},500);
+
+/* ---------- simple assistant (works only with app data, no AI) ---------- */
+let chat=[];
+function reply(text){
+  const u=user(), t=text.toLowerCase(), has=r=>r.test(t);
+  const x=monthXP(u), i=rankIndex(x), next=RANKS[i+1];
+  const left=u.quests.filter(q=>!q.d&&!q.ph), wait=u.quests.filter(q=>q.ph&&!q.d);
+  const list=a=>a.map(q=>"• "+q.t+" (+"+q.xp+" XP)").join("\n");
+  if(has(/boss|dragon|golem|demon|phantom/)){const w=monday(day());return (u.bosses||{})[w]?"You defeated this week's boss!":bossOf(w)[1]+" has "+Math.max(0,BOSS_HP-weekXP(u,w))+" HP left."}
+  if(has(/shop|coin|buy/)) return "You have "+coins(u)+" XP coins. Open Shop to buy something.";
+  if(has(/reward|gift|inaam|inam/)){
+    const r=RANKS.slice(1).filter(([k])=>u.rewards[k]);
+    return r.length?"Your rewards:\n"+r.map(([k])=>"• Rank "+k+": "+u.rewards[k]).join("\n"):"No rewards set yet. Ask your parent.";
+  }
+  if(has(/streak|lagatar/)) return "Your streak is "+streak(u)+" day(s).";
+  if(has(/rank/)) return "You are Rank "+RANKS[i][0]+". "+(next?(next[1]-x)+" XP more for Rank "+next[0]+".":"That is the highest rank!");
+  if(has(/xp|point|score/)) return "This month: "+x+" XP. Total: "+Object.values(u.history).reduce((a,b)=>a+b,0)+" XP.";
+  if(has(/wait|approv|proof|photo|upload/)) return (wait.length?"Waiting for parent approval:\n"+list(wait)+"\n":"Nothing is waiting for approval.\n")+"To send proof, open Quests and tap Upload proof photo.";
+  if(has(/quest|task|today|aaj|kaam|baaki|left/)) return left.length?"Still to do:\n"+list(left):wait.length?"All proofs sent. Waiting for your parent.":u.quests.length?"All quests done. Great work!":"No quests yet. Ask your parent to add one.";
+  if(has(/timer|time|study|padh/)) return "Open Timer and press Start. 25 minutes or more gives +10 XP, up to 4 times a day.";
+  if(has(/^(hi|hello|hey|namaste)\b/)) return "Hello "+u.name+"! Ask me about quests, XP, rank, streak, rewards or timer.";
+  return "I can only tell about this app: quests, XP, rank, streak, rewards, proof and timer. For study doubts, ask your parent or teacher.";
+}
+function ask(q){
+  const text=(q||$("aq").value).trim(); if(!text) return;
+  const a=reply(text);
+  chat=chat.concat([[1,text],[0,a]]).slice(-20);
+  if(document.activeElement) document.activeElement.blur();
+  if($("aq")) $("aq").value="";
+  render(); speak(a); scrollTo(0,1e6);
+}
+
+/* ---------- parent ---------- */
+function saveQuest(){
+  const u=user(), t=$("qt").value.trim(), xp=parseInt($("qx").value);
+  if(!t||!(xp>0&&xp<=200)) return $("err").textContent="Enter a name and XP from 1 to 200";
+  if(editing>=0) Object.assign(u.quests[editing],{t,xp:u.quests[editing].d?u.quests[editing].xp:xp});
+  else u.quests.push({id:newId(),t,xp,d:false});
+  editing=-1; save(); render();
+}
+function removeQuest(i,btn){
+  if(!btn.dataset.sure){
+    btn.dataset.sure=1; btn.textContent="Tap again to remove";
+    return setTimeout(()=>{delete btn.dataset.sure;btn.textContent="Remove"},4000);
+  }
+  user().quests.splice(i,1); editing=-1; save(); render(); notify("SYSTEM","Quest removed");
+}
+function editQuest(i){editing=i;render();$("qt").focus()}
+function saveRewards(){
+  RANKS.slice(1).forEach(([r])=>user().rewards[r]=$("rw"+r).value.trim());
+  save(); floatText("Saved");
+}
+
+/* ---------- screens ---------- */
+function chart(u,days){
+  const data=[];
+  for(let i=days-1;i>=0;i--){const d=new Date();d.setDate(d.getDate()-i);data.push(u.history[day(d)]||0)}
+  const max=Math.max(160,...data);
+  return `<div class="chart">${data.map(x=>`<div style="height:${x/max*100}%"></div>`).join("")}</div>
+   <div class="small">Total: ${data.reduce((a,b)=>a+b,0)} XP</div>`;
+}
+function rankCard(u){
+  const x=monthXP(u), i=rankIndex(x), next=RANKS[i+1];
+  return `<div class="card center"><div class="badge">${RANKS[i][0]}</div>
+   <b>${x} XP this month</b><div class="bar"><div class="fill" style="width:${Math.min(100,x/S_XP*100)}%"></div></div>
+   <div class="small">${next?(next[1]-x)+" XP to Rank "+next[0]:"Highest rank reached!"}</div></div>`;
+}
+const screens={
+  shop:u=>`<h3>XP Shop</h3><div class="card center">Your coins: <b>${coins(u)} XP</b><div class="small">Buying does not lower your rank.</div></div>
+    ${(u.shop||[]).map(i=>`<div class="card"><b>${esc(i.t)}</b> · ${i.cost} XP<button class="full" onclick="buy('${i.id}',this)">Buy</button></div>`).join("")||'<div class="card">Shop is empty. Ask your parent to add items.</div>'}
+    ${(u.buys||[]).slice(-5).reverse().map(b=>`<div class="card small">${esc(b.t)} · ${b.given?"✅ Received":"⏳ Waiting"}</div>`).join("")}`,
+  home:u=>`<h3>Hello, ${esc(u.name)}</h3><div class="card center">${avatar(u)}</div>${rankCard(u)}${bossCard(u)}${noteCards(u)}
+    <div class="card center">⭐ Total XP: <b>${Object.values(u.history).reduce((a,b)=>a+b,0)}</b><br>🔥 Streak: <b>${streak(u)} day(s)</b><br>
+    <span class="small">Today: ${u.quests.filter(q=>q.d).length} / ${u.quests.length} quests done</span></div>
+    <button class="full" onclick="go('quests')">Today's Quests</button>`,
+  quests:u=>`<h3>Today's Quests</h3>${questList(u)}`,
+  timer:u=>`<h3>Study Timer</h3><div class="card">
+    ${u.timer?`<div class="big" id="clock">${timeLeft()}</div><button class="full" onclick="stopTimer()">Stop</button>`
+    :`<label>Minutes</label><input id="tm" type="number" value="${u.mins}"><button class="full" onclick="startTimer()">Start</button>`}
+    <p class="small">Sessions of 25 minutes or more give +10 XP, up to 4 times a day.</p></div>`,
+  progress:u=>{
+    const months=[...new Set(Object.keys(u.history).map(d=>d.slice(0,7)))].sort().reverse();
+    return `<h3>Last 7 Days</h3><div class="card">${chart(u,7)}</div>
+    <h3>Last 30 Days</h3><div class="card">${chart(u,30)}</div><h3>Monthly Ranks</h3>
+    ${months.map(m=>{const x=monthXP(u,m);return `<div class="card">${m} : <b>Rank ${RANKS[rankIndex(x)][0]}</b> (${x} XP)${m===month()?" · in progress":""}</div>`}).join("")||'<div class="card">No data yet</div>'}`;
+  },
+  profile:u=>{
+    const r=RANKS[rankIndex(monthXP(u))][0];
+    return `<h3>Profile</h3><div class="card"><b>${esc(u.name)}</b><div class="small">DOB: ${u.dob}</div></div>
+    ${RANKS.slice(1).filter(([k])=>u.rewards[k]).map(([k])=>`<div class="card">Rank ${k} reward: ${esc(u.rewards[k])}</div>`).join("")}
+    <button class="full" onclick="share('My rank this month on Awaken is ${r}!')">Share My Rank</button>
+    <button class="full ghost" onclick="logout()">Logout</button>`;
+  },
+  helper:u=>`<h3>🤖 Assistant</h3><div class="msg">Hello ${esc(u.name)}! Tap a button or type a question.</div>
+    ${chat.map(([me,m])=>`<div class="msg ${me?"me":""}">${esc(m)}</div>`).join("")}
+    <div class="chips">${["Today's quests","My XP","My rank","My streak","My rewards","Timer help"].map((c,i)=>`<button class="ghost" onclick="ask(this.textContent)">${c}</button>`).join("")}</div>
+    <input id="aq" placeholder="Type here..." onkeydown="if(event.key==='Enter')ask()"><button class="full" onclick="ask()">Ask</button>`,
+  parent:u=>{
+    const e=editing>=0?u.quests[editing]:null;
+    return `<h3>Parent Dashboard</h3>${shopOrders(u)}${rankCard(u)}${bossCard(u)}<div class="card">${chart(u,7)}</div><h3>Quests</h3>
+    ${u.quests.map((q,i)=>`<div class="card ${q.p?"pen":""}">${q.d?"✅":"⬜"} ${esc(q.t)} (+${q.xp})<br>
+      ${photoTag(q.ph)}${q.ph&&!q.d?`<input id="msg${i}" placeholder="Message for your child (optional)" maxlength="100"><div class="chips">${["⭐","🔥","👏","❤️"].map(e=>`<button class="ghost" onclick="sticker(${i},'${e}')">${e}</button>`).join("")}</div><button class="full" onclick="approve(${i})">✅ Confirm</button><button class="full ghost" onclick="reject(${i})">❌ Don't Confirm</button>`:""}<button class="ghost" onclick="editQuest(${i})">Edit</button> <button class="ghost" onclick="removeQuest(${i},this)">Remove</button></div>`).join("")}
+    ${(u.pending||[]).length?"<h3>Old proofs to check</h3>"+u.pending.map((p,i)=>`<div class="card">${esc(p.t)} (+${p.xp})<div class="small">${p.date}${p.ph?"":" · old photo removed"}</div>${photoTag(p.ph)}<button class="full" onclick="decideOld(${i},true)">✅ Confirm</button><button class="full ghost" onclick="decideOld(${i},false)">❌ Don't Confirm</button></div>`).join(""):""}
+    <div class="card"><b>${e?"Edit Quest":"Add Quest"}</b>
+      <input id="qt" placeholder="Quest name" value="${e?esc(e.t):""}">
+      <input id="qx" type="number" placeholder="XP" value="${e?e.xp:""}">
+      <div id="err" class="small"></div><button class="full" onclick="saveQuest()">${e?"Save":"Add"}</button></div>
+`;
+  },
+  rewards:u=>{
+    return `<h3>XP Shop items</h3>${(u.shop||[]).map(i=>`<div class="card">${esc(i.t)} · ${i.cost} XP <button class="ghost" onclick="removeItem('${i.id}')">Remove</button></div>`).join("")}
+    <div class="card"><input id="st" placeholder="e.g. 30 min TV"><input id="sc" type="number" placeholder="Price in XP"><div id="err" class="small"></div><button class="full" onclick="addItem()">Add to shop</button></div>
+    <h3>Rank Rewards</h3><div class="card">${RANKS.slice(1).map(([r])=>`<label>Rank ${r}</label><input id="rw${r}" value="${esc(u.rewards[r]||"")}" placeholder="e.g. Ice cream">`).join("")}
+      <button class="full" onclick="saveRewards()">Save Rewards</button></div>`;
+  }
+};
+function go(t){tab=t;editing=-1;render();scrollTo(0,0)}
+function render(){
+  const u=user();
+  $("nav").style.display=u?"flex":"none";
+  if(!u){
+    $("app").innerHTML=`<h1>AWAKEN</h1><div class="card">
+      <div class="roles"><button id="rs" onclick="setRole('student')">🎓 Student</button><button id="rp" onclick="setRole('parent')">🛡️ Parent</button></div>
+      ${cloud()?'<label>Family Email</label><input id="em" type="email" autocomplete="off"><label>Password</label><input id="pw" type="password">':""}
+      <div id="pinbox"><label>Parent PIN (4 digits, first time creates it)</label><input id="pin" type="password" inputmode="numeric" maxlength="4"></div>
+      <label>Student Name (for new account)</label><input id="nm" autocomplete="off">
+      <label>Date of Birth (for new account)</label><input id="dob" type="date">
+      <div id="err" class="small"></div>
+      <button class="full" onclick="auth(false)">Login</button>
+      <button class="full ghost" onclick="auth(true)">Sign Up</button></div>`;
+    setRole(loginRole);
+    return;
+  }
+  $("app").innerHTML="<h1>AWAKEN</h1>"+screens[tab](u);
+  const items=isParent()
+    ?[["parent","🛡️","Dashboard"],["rewards","🎁","Rewards"],["progress","📊","Progress"],["profile","👤","Profile"]]
+    :[["home","🏠","Home"],["quests","⚔️","Quests"],["shop","🎁","Shop"],["timer","⏱️","Timer"],["helper","🤖","Helper"],["progress","📊","Progress"]];
+  $("nav").innerHTML=items.map(([k,i,n])=>`<button class="${tab===k?"on":""}" onclick="go('${k}')"><b>${i}</b>${n}</button>`).join("");
+}
+if(db.current&&!user()) db.current=null;
+if(cloud()&&!db.auth) db.current=null;
+if(!db.role) db.current=null;
+if(user()){ensureIds(user());tab=startTab()}
+render(); sync().then(()=>{newDay();render()});
+if(user()){
+  const d=document.createElement("div"); d.id="intro";
+  d.innerHTML='<h1>AWAKEN</h1><button>Tap to Start</button>';
+  d.onclick=()=>{d.remove();welcome();notify("SYSTEM",isParent()?"Parent login":"Welcome back, "+user().name)};
+  document.body.appendChild(d);
+}
+</script>
+</body>
+</html>
